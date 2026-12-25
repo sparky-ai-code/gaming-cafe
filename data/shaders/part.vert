@@ -1,0 +1,2 @@
+struct Pt { vec4 p; vec4 c; vec4 k; }; layout(std430,binding=5) readonly buffer Pts { Pt pts[]; }; out vec2 q; flat out vec4 c; flat out vec4 k; out vec3 wp;
+void main(){ Pt p=pts[gl_InstanceID]; vec2 e=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; q=e; c=p.c; k=p.k; vec3 r=invView[0].xyz,u=invView[1].xyz; float ca=cos(p.k.y),sa=sin(p.k.y); e=mat2(ca,sa,-sa,ca)*e; wp=p.p.xyz+(r*e.x+u*e.y*(1.+p.k.z))*p.p.w; gl_Position=VP*vec4(wp,1); }

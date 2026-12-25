@@ -1,0 +1,5 @@
+in vec2 uv; out vec3 o;
+void main(){ float az=(uv.x-.5)*2.*PI; float y=uv.y*uv.y; float r=sqrt(max(1.-y*y,0.)); vec3 d=vec3(cos(az)*r,y,sin(az)*r); vec3 c=mix(skyHor.rgb,skyUp.rgb,1.-pow(1.-y,3.2)); float s=max(dot(d,sunDir.xyz),0.); c+=sunCol.rgb*(pow(s,6.)*.030+pow(s,48.)*.09+pow(s,600.)*.5)*(sunDir.w>0.?1.:.0);
+  float n=misc.y; vec2 p=d.xz/(y+.16)*1.25+cam.w*.0016; float w=fbm(p*.55+3.); float cl=fbm(p*1.15+w*1.2); float cov=smoothstep(.47,.68,cl+.10*w); if(cov>0.){ vec2 sd=normalize(sunDir.xz+1e-4)*.16; float l=fbm((p+sd)*1.15+w*1.2); float sh=clamp(.62-(l-cl)*3.2,0.,1.)*mix(1.,.55,smoothstep(.6,.85,cl)); vec3 lit=sunCol.rgb*.105+skyUp.rgb*.55+skyHor.rgb*.45,dk=skyUp.rgb*.42+skyHor.rgb*.38; c=mix(c,mix(dk,lit,sh),cov*smoothstep(.0,.16,y)*.93); }
+  if(n>.3){ vec2 q=vec2(az*60.,y*150.); vec2 id=floor(q); float h=h12(id+17.); if(h>.985&&y>.03){ vec2 f=fract(q)-.5-(h22(id)-.5)*.5; c+=(1.-cov)*n*vec3(.9,.95,1.)*smoothstep(.13,.0,length(f*vec2(max(r,.2),1.)))*(h-.985)*70.*.6; } }
+  o=c; }

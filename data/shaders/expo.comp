@@ -1,0 +1,2 @@
+layout(local_size_x=1) in; layout(std430,binding=6) buffer Ex { float ev[4]; }; layout(binding=0) uniform sampler2D uS; uniform float uDt;
+void main(){ float s=0.,w=0.; for(int y=0;y<9;y++) for(int x=0;x<16;x++){ vec2 u=(vec2(x,y)+.5)/vec2(16,9); float k=1.-.55*length(u*2.-1.)*.7; s+=log2(luma(textureLod(uS,u,0).rgb)+.002)*k; w+=k; } float t=clamp(s/w,-6.5,4.5); if(ev[1]<.5){ ev[0]=t; ev[1]=1.; } ev[0]+=(t-ev[0])*(1.-exp(-uDt*(t>ev[0]?2.6:1.5))); float l=exp2(ev[0]); ev[2]=mix(.17,.135,misc.y)/pow(l,.74)*exp2(misc.z)*.80; }

@@ -1,0 +1,1 @@
+in vec2 uv; out vec3 o; layout(binding=0) uniform sampler2D uS; void main(){ vec2 t=1./vec2(textureSize(uS,0)); vec3 s=textureLod(uS,uv,0).rgb*4.; for(int i=0;i<4;i++){ s+=textureLod(uS,uv+vec2(i<2?float(i)*2.-1.:0.,i>1?float(i)*2.-5.:0.)*t,0).rgb*2.; s+=textureLod(uS,uv+(vec2(i&1,i>>1)*2.-1.)*t,0).rgb; } o=s/16.; }

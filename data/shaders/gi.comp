@@ -1,0 +1,7 @@
+//#include gi
+//#include pbr
+layout(local_size_x=32) in; layout(rgba16f,binding=0) uniform image3D iR; layout(rgba16f,binding=1) uniform image3D iG; layout(rgba16f,binding=2) uniform image3D iB; uniform int uOff,uStride; uniform float uHyst;
+void main(){ int id=int(gl_GlobalInvocationID.x)*uStride+uOff; ivec3 D=giDim.xyz; if(id>=D.x*D.y*D.z) return; ivec3 g=ivec3(id%D.x,(id/D.x)%D.y,id/(D.x*D.y)); vec3 o=giMin.xyz+vec3(g)/vec3(D-1)*giSize.xyz; const int K=40; vec4 R=vec4(0),G=vec4(0),B=vec4(0); float rot=h12(vec2(id,misc.x)),rz=h12(vec2(misc.x,id*3)); 
+  for(int i=0;i<K;i++){ float z=1.-2.*(float(i)+rz)/float(K),r=sqrt(max(0.,1.-z*z)),a=float(i)*2.399963+rot*6.2832; vec3 d=vec3(cos(a)*r,z,sin(a)*r); float t; vec3 n; int h=trace(o,d,40.,t,n); vec3 L; if(h<0) L=min(skyTex(d,4.),vec3(12)); else { vec3 q=o+d*t; L=boxShade(h,q,n); if(sunDir.w>0.){ float nl=dot(n,sunDir.xyz); if(nl>0.&&!occluded(q+n*.02,sunDir.xyz,40.)) L+=boxes[h].alb.rgb*sunCol.rgb*nl/PI; } int N=int(clus.z); for(int k=0;k<N;k++){ if(lights[k].sh.y==2) continue; vec3 l; float at; vec3 lc=lightAt(lights[k],q,l,at); float nl=dot(n,l); if(nl>0.&&at>2e-4) L+=boxes[h].alb.rgb*lc*at*nl/PI; } }
+    vec4 b=vec4(1,d*2.); R+=L.r*b; G+=L.g*b; B+=L.b*b; }
+  float k=1./float(K); R*=k; G*=k; B*=k; vec4 pr=imageLoad(iR,g),pg=imageLoad(iG,g),pb=imageLoad(iB,g); float hy=uHyst; imageStore(iR,g,mix(R,pr,hy)); imageStore(iG,g,mix(G,pg,hy)); imageStore(iB,g,mix(B,pb,hy)); }

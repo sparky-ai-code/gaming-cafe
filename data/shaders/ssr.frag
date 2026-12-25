@@ -1,0 +1,11 @@
+//#include gi
+in vec2 uv; layout(location=0) out vec4 o; layout(binding=0) uniform sampler2D uD; layout(binding=1) uniform sampler2D uN; layout(binding=2) uniform sampler2D uM; layout(binding=3) uniform sampler2D uPrev;
+void main(){ o=vec4(0); float d=textureLod(uD,uv,0).r; if(d>=1.) return; vec4 m=textureLod(uM,uv,0); float R=m.r; if(R>.58) return; vec3 P=worldPos(uv,d); vec3 N=normalize(textureLod(uN,uv,0).xyz*2.-1.),V=normalize(P-cam.xyz);
+  vec2 x=fract(h22(gl_FragCoord.xy)+vec2(.7549,.5698)*mod(misc.x,64.)); float a=R*R*.75; float ph=2.*PI*x.x,ct=sqrt((1.-x.y*.85)/(1.+(a*a-1.)*x.y*.85)),st=sqrt(1.-ct*ct); vec3 up=abs(N.y)<.9?vec3(0,1,0):vec3(1,0,0),T=normalize(cross(up,N)),B=cross(N,T); vec3 H=normalize(T*cos(ph)*st+B*sin(ph)*st+N*ct); vec3 r=reflect(V,H); if(dot(r,N)<.01) r=reflect(V,N);
+  bool in_=indoor(P); float mx=in_?9.:22.; float jit=ignT(gl_FragCoord.xy); float t=.03+.02*distance(P,cam.xyz); vec3 col=vec3(0); float hit=0.; 
+  if(opts.x>.5){ const int K=20; float pt=0.; vec3 O=P+N*.01*distance(P,cam.xyz); 
+    for(int i=0;i<K;i++){ float s=(float(i)+jit)/float(K); float tt=t+mx*s*s; vec3 q=O+r*tt; vec4 c=VP*vec4(q,1); if(c.w<=0.) break; vec3 n=c.xyz/c.w; if(any(greaterThan(abs(n.xy),vec2(1)))) break; vec2 su=n.xy*.5+.5; float sd=textureLod(uD,su,0).r; float zr=misc.w/(1.-(n.z*.5+.5)+1e-7),zs=misc.w/(1.-sd+1e-7); 
+      if(zr>zs){ float lo=pt,hi=tt; for(int b=0;b<5;b++){ float md=(lo+hi)*.5; vec4 cc=VP*vec4(O+r*md,1); vec3 nn=cc.xyz/cc.w; float z1=misc.w/(1.-(nn.z*.5+.5)+1e-7),z2=misc.w/(1.-textureLod(uD,nn.xy*.5+.5,0).r+1e-7); if(z1>z2) hi=md; else lo=md; su=nn.xy*.5+.5; zr=z1; zs=z2; }
+        float th=.06+(hi-pt)*.5+zs*.02; if(abs(zr-zs)<th&&textureLod(uD,su,0).r<1.){ vec3 hp=worldPos(su,textureLod(uD,su,0).r); vec4 pc=prevVP*vec4(hp,1); vec2 pu=pc.xy/pc.w*.5+.5; if(all(greaterThan(pu,vec2(0)))&&all(lessThan(pu,vec2(1)))){ col=min(textureLod(uPrev,pu,0).rgb,vec3(24)); vec2 e=smoothstep(vec2(0),vec2(.06),su)*smoothstep(vec2(0),vec2(.06),1.-su); hit=e.x*e.y; } } if(hit>0.||abs(zr-zs)>=th) break; } pt=tt; } }
+  if(hit<.99){ vec3 fb=in_&&clus.w>0.?traceSpec(P+N*.03,r):skyTex(r,R*7.)*(r.y<0.?.7:1.); col=mix(fb,col,hit); }
+  col=col/(1.+luma(col)); o=vec4(col,1); }

@@ -1,0 +1,3 @@
+//#include gi
+in vec2 q; flat in vec4 c; flat in vec4 k; in vec3 wp; out vec4 o; layout(binding=0) uniform sampler2D uD;
+void main(){ float r=length(q); if(r>1.) discard; float z=misc.w/(1.-gl_FragCoord.z+1e-7),zd=misc.w/(1.-texelFetch(uD,ivec2(gl_FragCoord.xy),0).r+1e-7); float a=c.a*clamp((zd-z)/.12,0.,1.); vec3 l; if(k.x>1.5){ a*=exp(-r*r*3.5); l=c.rgb; } else if(k.x>.5){ a*=smoothstep(1.,.2,r); l=(indoor(wp)?giEval(wp,vec3(0,1,0),.3):hemi(vec3(0,1,0)))*c.rgb*1.4; } else { a*=smoothstep(1.,.6,r)*(.35+.65*smoothstep(.2,1.,r)); l=(indoor(wp)?giEval(wp,vec3(0,1,0),.3):hemi(vec3(0,1,0)))*c.rgb*2.2+smoothstep(.5,.0,length(q-vec2(-.35,.4)))*.5; } o=vec4(l*a,k.x>1.5?1.:1.-a); }
