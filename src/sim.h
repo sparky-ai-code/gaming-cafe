@@ -3,7 +3,7 @@
 #include "base.h"
 enum Cat : uint8_t { C_CASE, C_MOBO, C_CPU, C_COOLER, C_RAM, C_GPU, C_STORAGE, C_PSU, C_MONITOR, C_KEYBOARD, C_MOUSE, C_HEADSET, C_CHAIR, C_DESK, C_DECOR, C_WALL, C_CEILING, C_SERVICE, C_SUPPLY, C_BENCH, C_COUNT };
 constexpr float WALK = 1.45f;                       // everyone's pace; scales the speed stored per customer, so people in old saves speed up too
-constexpr float PRICE_MIN = .5f, PRICE_MAX = 100, ETA_MAX = 4.5f;  // price per hour; delivery time in game minutes (.8 per real second)
+constexpr float ETA_MAX = 4.5f;  // delivery time in game minutes (.8 per real second)
 constexpr int PCSLOTS = 8, STSLOTS = 13;  // slots 0..7 are PC parts, 8..12 monitor/keyboard/mouse/headset/chair (same order as Cat)
 enum Store : uint8_t { S_ONLINE, S_GROCERY, S_HOME, S_PIXEL, S_TECH, S_TRADER, S_COUNT };
 struct ItemDef { const char* key; const char* name; Cat cat; const char* model; int price; int level; Store store; float a = 0, b = 0, c = 0; vec3 tint{1, 1, 1}, tint2{1, 1, 1}, led{1, 1, 1}; bool rainbow = false; int variant = 0; const char* info = ""; };
@@ -51,7 +51,7 @@ struct World {
   void newGame(uint32_t s); void tick(float dt); Result apply(const Cmd& c); void afterLoad();
   float hygiene() const; float style() const; float stationQuality(const Furn& f) const; int stations() const; float fairPrice(const Furn& f) const; float netFactor() const; bool usable(const Furn& f) const; Furn* find(uint32_t id); const Furn* find(uint32_t id) const { return const_cast<World*>(this)->find(id); } Cust* findCust(uint32_t id); int count(int item) const; int buyPrice(int item, int store, float hp = 100) const; int sellPrice(int item, float hp) const; Result canPlace(int item, float x, float z, float rot, uint32_t ignore) const; float powerWatts() const; vec2 seatPos(const Furn& f) const;
  private:
-  bool tooExpensive() const; void toast(const string& t, int k); void addXp(int n); void earn(float v, float DayStats::*f); void addInv(int item, int n, float hp); bool takeInv(int item, float* hp); void rebuildGrid(); vector<vec2> route(vec2 a, vec2 b); void go(Cust& c, vec2 to); void leave(Cust& c, bool happy); void spawnCust(); void spawnLitter(float x, float z, bool stain); void endDay(); void newDay(); void nextQuest(); void quest(int kind, float n); void rollTrader(); void rollOrders(); bool seat(Cust& c); void fixIssue(Furn& f, Cust* c, bool staffed); void review(const Cust& c, float s);
+  void toast(const string& t, int k); void addXp(int n); void earn(float v, float DayStats::*f); void addInv(int item, int n, float hp); bool takeInv(int item, float* hp); void rebuildGrid(); vector<vec2> route(vec2 a, vec2 b); void go(Cust& c, vec2 to); void leave(Cust& c, bool happy); void spawnCust(); void spawnLitter(float x, float z, bool stain); void endDay(); void newDay(); void nextQuest(); void quest(int kind, float n); void rollTrader(); void rollOrders(); bool seat(Cust& c); void fixIssue(Furn& f, Cust* c, bool staffed); void review(const Cust& c, float s);
 };
 // ---- binary archive used by both the save file and the network
 struct Writer { string b; template <class T> void operator()(T& v) { if constexpr (std::is_same_v<T, string>) { uint32_t n = (uint32_t)v.size(); (*this)(n); b.append(v); } else { static_assert(std::is_trivially_copyable_v<T>); b.append((const char*)&v, sizeof v); } } template <class T> void vec(vector<T>& v) { uint32_t n = (uint32_t)v.size(); (*this)(n); for (auto& x : v) x.io(*this); } };
